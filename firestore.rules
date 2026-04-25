@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        (request.auth.token.email == 'salvadoraliadosdigitales@gmail.com' || request.auth.token.email == 'humanlabs002@gmail.com') && 
+        request.auth.token.email_verified == true
+      );
+    }
+
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.email is string &&
+             data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && 
+                      isValidUser(request.resource.data) && 
+                      request.resource.data.uid == request.auth.uid &&
+                      (
+                        request.resource.data.role == 'user' || 
+                        (request.resource.data.role == 'admin' && request.auth.token.email == 'salvadoraliadosdigitales@gmail.com')
+                      ) && 
+                      request.resource.data.plan == 'free';
+      allow update: if (isOwner(userId) && 
+                       request.resource.data.uid == request.auth.uid &&
+                       request.resource.data.role == resource.data.role && 
+                       request.resource.data.plan == resource.data.plan) || isAdmin();
+      allow delete: if isAdmin();
+      allow list: if isAdmin();
+    }
+
+    match /generations/{generationId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /tutorials/{tutorialId} {
+      allow read, list: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

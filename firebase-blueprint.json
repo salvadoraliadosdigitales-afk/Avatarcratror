@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "plan": { "type": "string", "enum": ["free", "monthly", "annual"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Generation": {
+      "title": "Generation",
+      "description": "A generated marketing asset set",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productName": { "type": "string" },
+        "productDescription": { "type": "string" },
+        "benefits": { "type": "array", "items": { "type": "string" } },
+        "price": { "type": "number" },
+        "avatarStyle": { "type": "string", "enum": ["Pixar Animado", "Hiperrealista"] },
+        "avatarType": { "type": "string", "enum": ["Hombre", "Mujer", "Animal", "Fruta humanizada"] },
+        "outputFormat": { "type": "string", "enum": ["9:16", "16:9"] },
+        "imageCount": { "type": "integer" },
+        "sceneCount": { "type": "integer" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "script": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scene": { "type": "integer" },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private user profile"
+    },
+    "/generations/{generationId}": {
+      "schema": "Generation",
+      "description": "Marketing asset generations"
+    },
+    "/tutorials/{tutorialId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "youtubeUrl": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["title", "youtubeUrl"]
+      },
+      "description": "Education video tutorials"
+    }
+  }
+}
